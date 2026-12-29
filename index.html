@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch chung</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lịch chung">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+/* Lấy ý từ lịch bloc treo tường: số ngày thật to, chủ nhật đỏ, thứ bảy xanh, ngày âm ở góc.
+   Mỗi [data-gd] là một giao diện. Ô xem trước trong bảng chọn cũng dùng chính các biến này. */
+:root {
+  --do: #bf1430; --xanh: #066c37; --tren-loai: #ffffff; --toi: #0a5be0; --vo: #cc2477;
+  --dichoi: #08783f; --damcuoi: #cf1b36; --tiec: #b35300; --sinhnhat: #cc2477; --kyniem: #8236d9; --thethao: #1166d6; --lamdep: #007a74; --khac: #5b6780;
+}
+[data-gd=nanghe] { --nen: #dcf2ff; --giay: #ffffff; --muc: #0e2a4d; --mo: #4b6382; --ke: #c9deee; --nhan: #0a5be0; --tren-nhan: #ffffff; --chon: #fff0b0; --to: #ffd02e; --to-gay: #ff9d1c; --to-chu: #0e2a4d; }
+[data-gd=duahau] { --nen: #dff8e2; --giay: #ffffff; --muc: #14321e; --mo: #4a6a53; --ke: #c3e3c8; --nhan: #0b7a3e; --tren-nhan: #ffffff; --chon: #ffdde0; --to: #dc1f3b; --to-gay: #16a350; --to-chu: #ffffff; }
+[data-gd=keobong] { --nen: #ffe4f2; --giay: #ffffff; --muc: #42164f; --mo: #7a5285; --ke: #f3cbe2; --nhan: #8a2bd9; --tren-nhan: #ffffff; --chon: #ecdcff; --to: #ff9ccb; --to-gay: #b884ff; --to-chu: #42164f; }
+[data-gd=bienxanh] { --nen: #d6f7f4; --giay: #ffffff; --muc: #06323a; --mo: #436870; --ke: #bbe3df; --nhan: #c93a1c; --tren-nhan: #ffffff; --chon: #bff0eb; --to: #17d1c6; --to-gay: #ff7a59; --to-chu: #06323a; }
+[data-gd=tet] { --nen: #ffeec8; --giay: #fffdf7; --muc: #4a1010; --mo: #80523f; --ke: #f0d9ac; --nhan: #c8102e; --tren-nhan: #ffffff; --chon: #ffe08a; --to: #c8102e; --to-gay: #ffc21a; --to-chu: #ffe97a; }
+[data-gd=lichbloc] { --nen: #e4ecea; --giay: #ffffff; --muc: #17302b; --mo: #4e6761; --ke: #ccd9d5; --nhan: #17302b; --tren-nhan: #ffffff; --chon: #dcebe6; --to: #ffffff; --to-gay: #cf1b36; --to-chu: #17302b; }
+[data-gd=buoitoi] {
+  --nen: #14122b; --giay: #221f45; --muc: #f3f1ff; --mo: #b1acd6; --ke: #3d3869; --nhan: #ffd84d; --tren-nhan: #14122b; --chon: #3b3573; --to: #5a48f0; --to-gay: #ffd84d; --to-chu: #ffffff;
+  --do: #ff8a9d; --xanh: #58dba0; --tren-loai: #14122b; --toi: #7db4ff; --vo: #ff8fc4;
+  --dichoi: #58dba0; --damcuoi: #ff7d92; --tiec: #ffae57; --sinhnhat: #ff8fc4; --kyniem: #c4a1ff; --thethao: #7db4ff; --lamdep: #4fd8d0; --khac: #b3bdd6;
+}
+html { color-scheme: light; background: var(--nen); }
+html[data-gd=buoitoi] { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--nen); color: var(--muc); font: 400 16px/1.5 "Be Vietnam Pro", system-ui, sans-serif; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--thethao); outline-offset: 2px; }
+[hidden] { display: none !important; }
+h1, h2, h3, p { margin: 0; }
+
+.khung { max-width: 1040px; margin: 0 auto; padding: 16px 16px 104px; display: grid; gap: 20px; }
+.dau { display: flex; align-items: center; gap: 8px; }
+.dau h1 { flex: 1; font-size: 1.1875rem; line-height: 1.3; font-weight: 800; }
+.nut { border: 0; border-radius: 12px; min-height: 44px; padding: 0 18px; font-weight: 600; background: var(--nhan); color: var(--tren-nhan); white-space: nowrap; }
+.nut.phu { background: transparent; color: var(--muc); border: 1px solid var(--ke); }
+.nut.xoa { background: transparent; color: var(--do); border: 1px solid var(--ke); }
+.nut.xoa.chac { background: var(--do); color: var(--tren-loai); }
+.nut:disabled { opacity: .55; cursor: default; }
+.nut-gd { display: flex; align-items: center; justify-content: center; gap: 8px; border: 0; border-radius: 12px; min-width: 44px; height: 44px; padding: 0 10px; background: var(--giay); font-weight: 600; }
+.nut-gd svg { width: 22px; height: 22px; }
+.ngu { display: flex; background: var(--giay); border-radius: 12px; padding: 4px; }
+.ngu button { border: 0; background: none; border-radius: 9px; min-width: 42px; height: 36px; padding: 0 6px; font-size: .8125rem; font-weight: 600; color: var(--mo); }
+.ngu button[aria-pressed=true] { background: var(--nhan); color: var(--tren-nhan); }
+.loi { background: var(--giay); border: 1px solid var(--do); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
+
+/* Tờ lịch bloc */
+.to { background: var(--to); color: var(--to-chu); border-radius: 6px 6px 18px 18px; text-align: center; padding: 0 20px 24px; border-top: 14px solid var(--to-gay); }
+.to .thang { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: .875rem; font-weight: 500; }
+.to .so { font-size: clamp(6.5rem, 34vw, 9.5rem); line-height: 1.05; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.to .thu { font-weight: 600; padding-bottom: 14px; border-bottom: 1px dashed currentColor; margin-bottom: 14px; }
+.to .ten { font-size: 1.375rem; line-height: 1.3; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
+.to .chitiet { margin-top: 4px; overflow-wrap: anywhere; }
+[data-gd=lichbloc] .to { border-top-color: var(--mau-ngay); }
+[data-gd=lichbloc] .to .so, [data-gd=lichbloc] .to .thu { color: var(--mau-ngay); }
+[data-gd=lichbloc] .to .thu { border-bottom-color: var(--ke); }
+
+.khoi { background: var(--giay); border-radius: 18px; padding: 16px; }
+.khoi > h2, .dieu-huong h2 { font-size: 1.0625rem; font-weight: 800; }
+.dieu-huong { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.dieu-huong h2 { flex: 1; white-space: nowrap; }
+.dieu-huong button { background: none; border: 0; padding: 0 6px; min-width: 40px; white-space: nowrap; height: 44px; border-radius: 10px; font-weight: 600; }
+.dieu-huong button:hover, .o:hover { background: var(--chon); }
+.dieu-huong svg { width: 20px; height: 20px; display: block; margin: auto; }
+
+.luoi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+.luoi .tenthu { text-align: center; font-size: .8125rem; font-weight: 600; color: var(--mo); padding: 4px 0; }
+.t7 { color: var(--xanh) !important; } .cn { color: var(--do) !important; }
+.o { border: 0; background: none; border-radius: 12px; min-height: 60px; padding: 5px 2px 5px; display: flex; flex-direction: column; align-items: center; }
+.o .d { font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; min-width: 28px; border-radius: 8px; }
+.o .am { font-size: .6875rem; line-height: 1.2; color: var(--mo); }
+.o.ngoai .d, .o.ngoai .am { opacity: .45; }
+.o.nay .d { background: var(--nhan); color: var(--tren-nhan) !important; }
+.o[aria-pressed=true] { background: var(--chon); }
+.cham { display: flex; justify-content: center; gap: 2px; width: 100%; margin-top: 5px; padding: 0 3px; }
+.cham i { flex: 0 1 16px; height: 6px; border-radius: 3px; background: var(--c); }
+
+.ngay-chon { border-top: 1px solid var(--ke); margin-top: 12px; padding-top: 12px; }
+.ngay-chon h3 { font-size: .9375rem; font-weight: 600; }
+.ds { list-style: none; margin: 6px 0 0; padding: 0; }
+.ds li + li { border-top: 1px solid var(--ke); }
+.muc { width: 100%; background: none; border: 0; text-align: left; padding: 12px 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 12px; }
+.muc .o-ngay { grid-row: 1 / 3; background: var(--c); color: var(--tren-loai); border-radius: 12px; height: 48px; display: grid; place-content: center; text-align: center; font-size: 1.25rem; line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
+.muc .o-ngay small { font-size: .6875rem; font-weight: 600; }
+.muc.gon { grid-template-columns: 8px minmax(0, 1fr) auto; }
+.muc .vach { grid-row: 1 / 3; border-radius: 4px; background: var(--c); }
+.muc b { font-weight: 600; overflow-wrap: anywhere; }
+.muc .phu2 { color: var(--mo); font-size: .875rem; overflow-wrap: anywhere; }
+.muc .con { color: var(--mo); font-size: .875rem; line-height: 1.7; white-space: nowrap; text-align: right; }
+.muc .ai { grid-column: 3; justify-self: end; }
+.muc.gon .ai { grid-row: 1 / 3; align-self: center; }
+.muc:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.trong { color: var(--mo); padding: 8px 0; }
+
+/* Chữ cái đầu tên của người tham gia */
+.ai { display: inline-flex; }
+.ai i { width: 24px; height: 24px; border-radius: 50%; display: grid; place-content: center; font: 800 .75rem/1 "Be Vietnam Pro", system-ui, sans-serif; color: var(--tren-loai); background: var(--c); box-shadow: 0 0 0 2px var(--giay); }
+.ai i + i { margin-left: -5px; }
+
+dialog { border: 0; padding: 0; background: var(--giay); color: var(--muc); width: min(560px, 100vw); max-width: none; max-height: 92dvh; border-radius: 18px; }
+dialog::backdrop { background: rgb(10 14 40 / .5); }
+form, .bang { display: grid; gap: 16px; padding: 20px; }
+dialog h2 { font-size: 1.25rem; font-weight: 800; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+legend, .nhan { display: block; font-size: .875rem; font-weight: 600; padding: 0; margin-bottom: 6px; }
+.vao { width: 100%; min-width: 0; min-height: 46px; border: 1px solid var(--mo); border-radius: 10px; background: transparent; padding: 9px 12px; }
+.vao::placeholder { color: var(--mo); opacity: 1; }
+textarea.vao { min-height: 84px; resize: vertical; display: block; }
+.hang { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
+.hang + .hang { margin-top: 10px; }
+.hang.mot { grid-template-columns: 1fr; }
+.the { display: flex; flex-wrap: wrap; gap: 8px; }
+.the label { position: relative; }
+.the input, .gd input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.the label > span, .nhanh button { display: flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 14px; border: 1px solid var(--ke); border-radius: 12px; font-size: .9375rem; }
+.the .cham-loai { width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.the input:checked + span { background: var(--nhan); color: var(--tren-nhan); border-color: var(--nhan); }
+.the.loai input:checked + span { background: var(--c); color: var(--tren-loai); border-color: var(--c); }
+.the.loai input:checked + span .cham-loai { background: currentColor; }
+.the input:focus-visible + span, .gd input:focus-visible + span { outline: 3px solid var(--thethao); outline-offset: 2px; }
+.nhanh { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+.nhanh button { background: none; }
+.gat { display: flex; align-items: center; gap: 10px; min-height: 44px; }
+.gat input { flex: none; width: 20px; height: 20px; accent-color: var(--nhan); }
+.the + .gat { margin-top: 8px; line-height: 1.35; }
+.gat-nhom { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.trung { border-left: 4px solid var(--tiec); padding: 2px 0 2px 12px; font-size: .9375rem; }
+.loi-form { color: var(--do); font-weight: 500; }
+.chan { position: sticky; bottom: 0; background: var(--giay); padding: 12px 0 0; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.chan .xoa { margin-right: auto; }
+.ghi { color: var(--mo); font-size: .875rem; }
+
+/* Bảng chọn giao diện */
+.gd { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.gd label { position: relative; }
+.gd label > span { display: block; border-radius: 14px; border: 1px solid var(--ke); overflow: hidden; }
+.gd input:checked + span { box-shadow: 0 0 0 3px var(--giay), 0 0 0 6px var(--nhan); }
+.gd .mau { display: grid; grid-template-columns: 52px 1fr; gap: 10px; padding: 12px; background: var(--nen); }
+.gd .mau b { background: var(--to); color: var(--to-chu); border-top: 6px solid var(--to-gay); border-radius: 3px 3px 8px 8px; height: 56px; display: grid; place-content: center; font-size: 1.625rem; line-height: 1; font-weight: 800; }
+.gd .mau i { display: block; background: var(--giay); border-radius: 8px; height: 56px; padding: 9px 8px; }
+.gd .mau i::before { content: ""; display: block; height: 14px; border-radius: 5px; background: var(--nhan); }
+.gd .mau i::after { content: ""; display: block; height: 14px; margin-top: 9px; border-radius: 5px; background: var(--chon); }
+.gd .ten-gd { display: block; padding: 8px 12px; font-size: .9375rem; font-weight: 600; background: var(--giay); color: var(--muc); }
+
+@media (max-width: 599px) {
+  dialog { margin: auto 0 0; border-radius: 18px 18px 0 0; }
+}
+@media (max-width: 859px) {
+  .cot { display: contents; } .sap-toi { order: 3; }
+  #nutThem { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 52px; padding: 0 22px; border-radius: 16px; box-shadow: 0 6px 20px rgb(10 14 40 / .28); z-index: 1; }
+  .nut-gd span { display: none; }
+}
+@media (min-width: 860px) {
+  .khung { grid-template-columns: 340px minmax(0, 1fr); padding: 28px 16px 40px; align-items: start; }
+  .dau, .loi { grid-column: 1 / -1; }
+  .dau h1 { font-size: 1.375rem; }
+  .cot { display: grid; gap: 20px; }
+  .to .so { font-size: 9.5rem; }
+  .o { min-height: 72px; }
+  .nut-gd { padding: 0 16px 0 12px; }
+}
+.man-hinh { min-height: 100dvh; display: grid; place-content: center; grid-template-columns: min(420px, 100%); padding: 16px; }
+.man-hinh form { padding: 4px; }
+</style>
+<script>
+/* Trang này đặt ngoài Google và gọi tới Apps Script mà không gửi tài khoản Google nào,
+   nên trình duyệt đăng nhập bao nhiêu tài khoản cũng không ảnh hưởng.
+   Mã riêng nằm sau dấu # của link: trình duyệt không gửi phần đó cho nơi đặt trang. */
+const DIA_CHI = 'https://script.google.com/macros/s/AKfycbzudxyGctKAwgAIgs3R1dG9KMVD8UkTGkyRs6TxFUP-mA1LI1tbxPhxa72GbQmLPH5F/exec';
+const layMa = s => (/[0-9a-f]{64}/.exec(String(s)) || [''])[0];
+const NHO = 'lich-chung';
+const KD = { khoa: '', vai: 'toi', tenToi: '', tenVo: '', giaoDien: 'nanghe', ngonNgu: 'vi' };
+(() => {
+  let cu = null;
+  try { cu = JSON.parse(localStorage.getItem(NHO)); } catch (e) { /* trình duyệt chặn lưu: vẫn chạy bằng mã trong link */ }
+  const ma = layMa(location.hash) || layMa(location.search);
+  if (cu && (!ma || cu.khoa === ma)) Object.assign(KD, cu);
+  if (ma) KD.khoa = ma;
+  // Giữ mã trong địa chỉ để "Thêm vào màn hình chính" trên iPhone lưu đúng link.
+  if (KD.khoa && location.hash !== '#k=' + KD.khoa) history.replaceState(null, '', location.pathname + '#k=' + KD.khoa);
+  document.documentElement.dataset.gd = KD.giaoDien;
+})();
+const nhoLai = () => { try { localStorage.setItem(NHO, JSON.stringify(KD)); } catch (e) { /* bỏ qua */ } };
+addEventListener('hashchange', () => { const ma = layMa(location.hash); if (ma && ma !== KD.khoa) location.reload(); });
+
+window.goiMay = async (ham, ...doiSo) => {
+  if (ham === 'apiCaiDat') nhoLai();
+  let kq;
+  try {
+    const tra = await fetch(DIA_CHI, { method: 'POST', credentials: 'omit', body: JSON.stringify({ ham, khoa: KD.khoa, doiSo }) });
+    kq = await tra.json();
+  } catch (e) { throw new Error(T.loiMang); }
+  if (kq.hetHan) hienNhapLink(kq.loi);
+  if (kq.loi) throw new Error(kq.loi);
+  return kq.kq;
+};
+
+function manHinh(...trong) {
+  const cu = $('manHinh');
+  if (cu) cu.remove();
+  document.querySelector('.khung').hidden = trong.length > 0;
+  if (trong.length) document.body.prepend(tao('main', { id: 'manHinh', class: 'man-hinh' }, tao('div', { class: 'khoi' }, ...trong)));
+}
+function hienNhapLink(loi) {
+  chonHet('dialog[open]').forEach(d => d.close());
+  const o = tao('input', { class: 'vao', id: 'oLink', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
+  const bao = tao('p', { class: 'loi-form', role: 'alert', hidden: !loi }, loi || '');
+  manHinh(tao('form', { novalidate: true, onsubmit: e => {
+    e.preventDefault();
+    const ma = layMa(o.value);
+    if (!ma) { bao.textContent = T.linkSai; bao.hidden = false; o.focus(); return; }
+    history.replaceState(null, '', location.pathname + '#k=' + ma);
+    location.reload();
+  } }, tao('h2', {}, T.nhapLink), tao('p', {}, T.nhapLinkPhu),
+    tao('label', {}, tao('span', { class: 'nhan' }, T.linkCuaBan), o), bao, tao('button', { class: 'nut', type: 'submit' }, T.moLich)));
+  o.focus();
+}
+
+window.moTrang = async () => {
+  if (!KD.khoa) { hienNhapLink(); return; }
+  const daCo = !!KD.tenToi; // đã mở trên máy này: vẽ ngay, cập nhật sau
+  if (daCo) { batDauVe(); tai(); } else manHinh(tao('p', { role: 'status' }, T.dangMo));
+  const truoc = JSON.stringify(KD), gd = KD.giaoDien, ng = KD.ngonNgu;
+  let moi;
+  try { moi = await goiMay('apiKhoiDong', location.origin + location.pathname.replace(/index\.html$/, '')); }
+  catch (e) {
+    if (!daCo && !$('oLink')) manHinh(tao('p', { class: 'loi-form', role: 'alert' }, e.message), tao('p', {}, tao('button', { class: 'nut', type: 'button', onclick: () => location.reload() }, T.thuLai)));
+    return;
+  }
+  // Vừa đổi giao diện hay ngôn ngữ trong lúc chờ thì giữ lựa chọn mới.
+  if (KD.giaoDien !== gd) delete moi.giaoDien;
+  if (KD.ngonNgu !== ng) delete moi.ngonNgu;
+  Object.assign(KD, moi);
+  nhoLai();
+  document.title = KD.tenLich;
+  document.documentElement.dataset.gd = KD.giaoDien;
+  if (!daCo) { manHinh(); batDauVe(); tai(); }
+  else if (JSON.stringify(KD) !== truoc && !$('hop').open) batDauVe();
+};
+
+/* Android và máy tính: cài được như app. iPhone thì lưu thẳng link hiện tại nên không cần. */
+if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) {
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'manifest', href: 'manifest.webmanifest' }));
+}
+</script>
+</head>
+<body>
+<main class="khung">
+  <header class="dau">
+    <h1 id="tenApp"></h1>
+    <div class="ngu" role="group" data-nhan="ngonNgu">
+      <button type="button" data-ngu="vi" lang="vi" aria-label="Tiếng Việt">VIE</button>
+      <button type="button" data-ngu="en" lang="en" aria-label="English">ENG</button>
+    </div>
+    <button class="nut-gd" id="nutGD" type="button" data-nhan="giaoDien"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.4 0 2-.9 2-1.900 0-1.300-1-1.600-1-2.700 0-.9.7-1.400 1.600-1.400H17a4 4 0 0 0 4-4c0-4.500-4-8-9-8z"/><circle cx="7.500" cy="11.500" r="1"/><circle cx="11" cy="7.500" r="1"/><circle cx="16" cy="9" r="1"/></svg><span data-chu="giaoDien"></span></button>
+    <button class="nut" id="nutThem" type="button" data-chu="them"></button>
+  </header>
+  <div class="loi" id="loiTai" role="alert" hidden><span id="loiTaiChu"></span><button class="nut phu" id="thuLai" type="button" data-chu="thuLai"></button></div>
+  <div class="cot">
+    <section class="to" id="to" data-nhan="ganNhat"></section>
+    <section class="khoi sap-toi"><h2 data-chu="sapToi"></h2><ul class="ds" id="sapToi"></ul></section>
+  </div>
+  <section class="khoi">
+    <div class="dieu-huong">
+      <h2 id="tenThang" aria-live="polite"></h2>
+      <button type="button" id="veNay" data-chu="homNay"></button>
+      <button type="button" id="truoc" data-nhan="thangTruoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" id="sau" data-nhan="thangSau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="luoi" id="luoi"></div>
+    <div class="ngay-chon"><h3 id="tenNgay"></h3><ul class="ds" id="dsNgay"></ul></div>
+  </section>
+</main>
+
+<dialog id="hopGD" aria-labelledby="tenHopGD">
+  <div class="bang">
+    <h2 id="tenHopGD" data-chu="chonGiaoDien"></h2>
+    <div class="gd" id="cacGD" role="radiogroup" aria-labelledby="tenHopGD"></div>
+    <p class="ghi" data-chu="gdRieng"></p>
+    <p class="loi-form" id="loiGD" role="alert" hidden></p>
+    <div class="chan"><button class="nut" type="button" id="dongGD" data-chu="xong"></button></div>
+  </div>
+</dialog>
+
+<dialog id="hop" aria-labelledby="tenHop">
+  <form id="mau" novalidate>
+    <h2 id="tenHop"></h2>
+    <fieldset><legend data-chu="loai"></legend><div class="the loai" id="cacLoai"></div></fieldset>
+    <label><span class="nhan" data-chu="tenSuKien"></span><input class="vao" id="tieuDe" maxlength="200" autocomplete="off"></label>
+    <fieldset><legend data-chu="aiThamGia"></legend><div class="the" id="cacNguoi"></div>
+      <label class="gat" id="oBaoCaHai" hidden><input type="checkbox" id="baoCaHai"><span id="chuBaoCaHai"></span></label></fieldset>
+    <div>
+      <div class="nhanh" id="nhanh"></div>
+      <div class="gat-nhom">
+        <label class="gat"><input type="checkbox" id="caNgay"><span data-chu="caNgay"></span></label>
+        <label class="gat"><input type="checkbox" id="hangNam"><span data-chu="hangNam"></span></label>
+      </div>
+      <div class="hang"><label><span class="nhan" data-chu="batDau"></span><input class="vao" type="date" id="ngayBatDau"></label><label class="o-gio"><span class="nhan" data-chu="gio"></span><input class="vao" type="time" id="gioBatDau"></label></div>
+      <div class="hang"><label><span class="nhan" data-chu="ketThuc"></span><input class="vao" type="date" id="ngayKetThuc"></label><label class="o-gio"><span class="nhan" data-chu="gio"></span><input class="vao" type="time" id="gioKetThuc"></label></div>
+    </div>
+    <p class="trung" id="trung" hidden></p>
+    <label><span class="nhan" data-chu="diaDiem"></span><input class="vao" id="diaDiem" maxlength="300" autocomplete="off"></label>
+    <fieldset><legend data-chu="nhac"></legend><div class="the" id="cacNhac"></div></fieldset>
+    <label><span class="nhan" data-chu="ghiChu"></span><textarea class="vao" id="ghiChu" maxlength="4000"></textarea></label>
+    <p class="ghi" id="nguoiTao" hidden></p>
+    <p class="loi-form" id="loiForm" role="alert" hidden></p>
+    <div class="chan">
+      <button class="nut xoa" type="button" id="xoa"></button>
+      <button class="nut phu" type="button" id="dong" data-chu="dong"></button>
+      <button class="nut" type="submit" id="luu"></button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const chonHet = q => [...document.querySelectorAll(q)];
+
+/* ---------- Hai ngôn ngữ ---------- */
+const TU = {
+  vi: {
+    ngonNgu: 'Ngôn ngữ', giaoDien: 'Giao diện', chonGiaoDien: 'Chọn giao diện', gdRieng: 'Giao diện và ngôn ngữ được lưu riêng cho mỗi người, trên mọi thiết bị.', xong: 'Xong',
+    them: 'Thêm sự kiện', sua: 'Sửa sự kiện', thuLai: 'Thử lại', ganNhat: 'Sự kiện gần nhất', sapToi: 'Sắp tới', homNay: 'Hôm nay', thangTruoc: 'Tháng trước', thangSau: 'Tháng sau',
+    loai: 'Loại', tenSuKien: 'Tên sự kiện', aiThamGia: 'Người tham gia', caHai: 'Cả hai', caNgay: 'Cả ngày', hangNam: 'Lặp lại hằng năm', batDau: 'Bắt đầu', ketThuc: 'Kết thúc', gio: 'Giờ',
+    diaDiem: 'Địa điểm', nhac: 'Gửi email nhắc', ghiChu: 'Ghi chú', dong: 'Đóng', luu: 'Lưu sự kiện', dangLuu: 'Đang lưu…', xoa: 'Xóa', dangXoa: 'Đang xóa…', chacXoa: 'Bấm lần nữa để xóa', xoaMoiNam: 'Xóa ở mọi năm?',
+    dangTai: 'Đang tải lịch…', trongTo: 'Chưa có hẹn nào. Cuối tuần này đi đâu chơi nhé?', trongNgay: 'Ngày này còn trống.', trongSapToi: 'Sự kiện bạn thêm sẽ hiện ở đây.',
+    loiTai: 'Chưa tải được lịch. ', loiMang: 'Không kết nối được. Hãy thử lại.', loiLuuGD: 'Chưa lưu được lựa chọn này. ', thieuTen: 'Hãy đặt tên cho sự kiện.',
+    chiXem: 'Sự kiện lặp này được tạo trên Google Calendar, hãy sửa hoặc xóa ở đó.',
+    dangMo: 'Đang mở lịch…', nhapLink: 'Mở lịch chung', nhapLinkPhu: 'Dán link riêng của bạn vào đây. Mỗi máy chỉ cần làm một lần.', linkCuaBan: 'Link của bạn', moLich: 'Mở lịch', linkSai: 'Link này thiếu mã. Hãy chép lại nguyên link đã được gửi.',
+    moiVo: t => `Vẫn gửi lời mời và email nhắc cho ${t}`, moiToi: t => `Vẫn gửi email nhắc cho ${t}`, daThem: t => `${t} đã thêm sự kiện này.`,
+    trung: (ds, them) => `Đã có hẹn trong thời gian này: ${ds}${them ? ` và ${them} sự kiện khác` : ''}.`, cungNgay: n => `Cùng ngày còn ${n} sự kiện khác`, soSuKien: n => `${n} sự kiện`, am: s => `Âm lịch ${s}`,
+    con: n => n < 0 ? 'Đang diễn ra' : n === 0 ? 'Hôm nay' : n === 1 ? 'Ngày mai' : `Còn ${n} ngày`,
+    thu: ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'], thuNgan: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
+    thang: (m, y) => `Tháng ${m}, ${y}`, thangNgan: m => `Th ${m}`, ngay: (d, m) => `${d}/${m}`, caCuoiTuan: 'Cả cuối tuần',
+    cacLoai: { dichoi: 'Đi chơi', damcuoi: 'Đám cưới', tiec: 'Tiệc', sinhnhat: 'Sinh nhật', kyniem: 'Kỷ niệm', thethao: 'Thể thao', lamdep: 'Làm đẹp', khac: 'Khác' },
+    goiY: { dichoi: 'Ví dụ: Đi Đà Lạt', damcuoi: 'Ví dụ: Đám cưới bạn Lan', tiec: 'Ví dụ: Tất niên công ty', sinhnhat: 'Ví dụ: Sinh nhật mẹ', kyniem: 'Ví dụ: Kỷ niệm ngày cưới', thethao: 'Ví dụ: Đánh giải cầu lông', lamdep: 'Ví dụ: Gội đầu, massage', khac: 'Ví dụ: Khám sức khỏe' },
+    cacNhac: { 0: 'Sáng hôm đó', 1: 'Trước 1 ngày', 3: 'Trước 3 ngày', 7: 'Trước 1 tuần' },
+    cacGD: { nanghe: 'Nắng hè', duahau: 'Dưa hấu', keobong: 'Kẹo bông', bienxanh: 'Biển xanh', tet: 'Tết', lichbloc: 'Lịch bloc', buoitoi: 'Buổi tối' }
+  },
+  en: {
+    ngonNgu: 'Language', giaoDien: 'Theme', chonGiaoDien: 'Choose a theme', gdRieng: 'Theme and language are saved for each of you, on every device.', xong: 'Done',
+    them: 'Add event', sua: 'Edit event', thuLai: 'Try again', ganNhat: 'Next event', sapToi: 'Coming up', homNay: 'Today', thangTruoc: 'Previous month', thangSau: 'Next month',
+    loai: 'Type', tenSuKien: 'Event name', aiThamGia: 'Who is going', caHai: 'Both of us', caNgay: 'All day', hangNam: 'Repeat every year', batDau: 'Starts', ketThuc: 'Ends', gio: 'Time',
+    diaDiem: 'Place', nhac: 'Email reminders', ghiChu: 'Notes', dong: 'Close', luu: 'Save event', dangLuu: 'Saving…', xoa: 'Delete', dangXoa: 'Deleting…', chacXoa: 'Tap again to delete', xoaMoiNam: 'Delete every year?',
+    dangTai: 'Loading calendar…', trongTo: 'Nothing planned yet. Go somewhere fun this weekend?', trongNgay: 'Nothing on this day.', trongSapToi: 'Events you add will show up here.',
+    loiTai: 'Could not load the calendar. ', loiMang: 'Could not connect. Please try again.', loiLuuGD: 'Could not save this choice. ', thieuTen: 'Give the event a name.',
+    chiXem: 'This repeating event was made in Google Calendar. Edit or delete it there.',
+    dangMo: 'Opening calendar…', nhapLink: 'Open our calendar', nhapLinkPhu: 'Paste your own link here. You only do this once on each device.', linkCuaBan: 'Your link', moLich: 'Open calendar', linkSai: 'This link has no code in it. Copy the whole link you were sent.',
+    moiVo: t => `Still send ${t} the invitation and reminders`, moiToi: t => `Still send ${t} the reminders`, daThem: t => `Added by ${t}.`,
+    trung: (ds, them) => `Already planned at this time: ${ds}${them ? ` and ${them} more` : ''}.`, cungNgay: n => `${n} more on the same day`, soSuKien: n => n === 1 ? '1 event' : `${n} events`, am: s => `Lunar ${s}`,
+    con: n => n < 0 ? 'Happening now' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`,
+    thu: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], thuNgan: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    thang: (m, y) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`,
+    thangNgan: m => ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1], ngay: (d, m) => `${d} ${TU.en.thangNgan(m)}`, caCuoiTuan: 'Whole weekend',
+    cacLoai: { dichoi: 'Outing', damcuoi: 'Wedding', tiec: 'Party', sinhnhat: 'Birthday', kyniem: 'Anniversary', thethao: 'Sports', lamdep: 'Self-care', khac: 'Other' },
+    goiY: { dichoi: 'e.g. Trip to Da Lat', damcuoi: "e.g. Lan's wedding", tiec: 'e.g. Year-end party', sinhnhat: "e.g. Mum's birthday", kyniem: 'e.g. Wedding anniversary', thethao: 'e.g. Badminton tournament', lamdep: 'e.g. Hair wash and massage', khac: 'e.g. Health check' },
+    cacNhac: { 0: 'That morning', 1: '1 day before', 3: '3 days before', 7: '1 week before' },
+    cacGD: { nanghe: 'Summer', duahau: 'Watermelon', keobong: 'Cotton candy', bienxanh: 'Ocean', tet: 'Lunar New Year', lichbloc: 'Paper calendar', buoitoi: 'Night' }
+  }
+};
+let T = TU[KD.ngonNgu];
+
+/* Mốc nhắc và kiểu mặc định của từng loại. rieng: thường chỉ một người tham gia. */
+const LOAI = {
+  dichoi: { nhac: [1, 3], caNgay: true }, damcuoi: { nhac: [1, 7] }, tiec: { nhac: [0, 1] }, sinhnhat: { nhac: [0, 7], caNgay: true, nam: true },
+  kyniem: { nhac: [0, 7], caNgay: true, nam: true }, thethao: { nhac: [1], rieng: true }, lamdep: { nhac: [1], rieng: true }, khac: { nhac: [1] }
+};
+
+/* Ngày luôn là chuỗi yyyy-mm-dd để không bị lệch múi giờ. */
+const homNay = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-'); };
+const cong = (s, n) => new Date(Date.parse(s + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const cach = (a, b) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 864e5);
+const thuMay = s => new Date(s + 'T00:00:00Z').getUTCDay();
+const congThang = (s, n) => { const t = +s.slice(0, 4) * 12 + +s.slice(5, 7) - 1 + n; return Math.floor(t / 12) + '-' + String(t % 12 + 1).padStart(2, '0') + '-01'; };
+const ngan = s => T.ngay(+s.slice(8), +s.slice(5, 7));
+const tenThang = s => T.thang(+s.slice(5, 7), s.slice(0, 4));
+const thuNgay = s => `${T.thu[thuMay(s)]} ${ngan(s)}`;
+const lopThu = s => ({ 0: 'cn', 6: 't7' })[thuMay(s)] || '';
+
+/* Âm lịch Việt Nam, theo thuật toán của Hồ Ngọc Đức (múi giờ +7). */
+const amLich = (() => {
+  const INT = Math.floor, PI = Math.PI, dr = PI / 180;
+  const jd = (d, m, y) => { const a = INT((14 - m) / 12), yy = y + 4800 - a, mm = m + 12 * a - 3; return d + INT((153 * mm + 2) / 5) + 365 * yy + INT(yy / 4) - INT(yy / 100) + INT(yy / 400) - 32045; };
+  const soc = k => {
+    const T = k / 1236.85, T2 = T * T, T3 = T2 * T;
+    const j = 2415020.75933 + 29.53058868 * k + .0001178 * T2 - .000000155 * T3 + .00033 * Math.sin((166.56 + 132.87 * T - .009173 * T2) * dr);
+    const M = 359.2242 + 29.10535608 * k - .0000333 * T2 - .00000347 * T3, N = 306.0253 + 385.81691806 * k + .0107306 * T2 + .00001236 * T3, F = 21.2964 + 390.67050646 * k - .0016528 * T2 - .00000239 * T3;
+    const s = x => Math.sin(x * dr);
+    const c = (.1734 - .000393 * T) * s(M) + .0021 * s(2 * M) - .4068 * s(N) + .0161 * s(2 * N) - .0004 * s(3 * N) + .0104 * s(2 * F) - .0051 * s(M + N) - .0074 * s(M - N) + .0004 * s(2 * F + M) - .0004 * s(2 * F - M) - .0006 * s(2 * F + N) + .001 * s(2 * F - N) + .0005 * s(2 * N + M);
+    const dt = T < -11 ? .001 + .000839 * T + .0002261 * T2 - .00000845 * T3 - .000000081 * T * T3 : -.000278 + .000265 * T + .000262 * T2;
+    return INT(j + c - dt + .5 + 7 / 24);
+  };
+  const cung = n => {
+    const T = (n - 2451545.5 - 7 / 24) / 36525, T2 = T * T, M = 357.5291 + 35999.0503 * T - .0001559 * T2 - .00000048 * T * T2;
+    let L = 280.46645 + 36000.76983 * T + .0003032 * T2 + (1.9146 - .004817 * T - .000014 * T2) * Math.sin(dr * M) + (.019993 - .000101 * T) * Math.sin(2 * dr * M) + .00029 * Math.sin(3 * dr * M);
+    L *= dr; L -= PI * 2 * INT(L / (PI * 2));
+    return INT(L / PI * 6);
+  };
+  const thang11 = y => { const k = INT((jd(31, 12, y) - 2415021) / 29.530588853), n = soc(k); return cung(n) >= 9 ? soc(k - 1) : n; };
+  const nhuan = a11 => { const k = INT((a11 - 2415021.076998695) / 29.530588853 + .5); let i = 1, a = cung(soc(k + 1)), b; do { b = a; i++; a = cung(soc(k + i)); } while (a !== b && i < 14); return i - 1; };
+  return s => {
+    const y = +s.slice(0, 4), n = jd(+s.slice(8), +s.slice(5, 7), y), k = INT((n - 2415021.076998695) / 29.530588853);
+    let dau = soc(k + 1); if (dau > n) dau = soc(k);
+    let a = thang11(y), b = a; if (a >= dau) a = thang11(y - 1); else b = thang11(y + 1);
+    const lech = INT((dau - a) / 29); let m = lech + 11;
+    if (b - a > 365) { const l = nhuan(a); if (lech >= l) m = lech + 10; }
+    if (m > 12) m -= 12;
+    return { d: n - dau + 1, m };
+  };
+})();
+
+function tao(the, thuoc, ...con) {
+  const e = document.createElement(the);
+  for (const [k, v] of Object.entries(thuoc || {})) {
+    if (k === 'mau') e.style.setProperty('--c', `var(--${v})`);
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...con.filter(c => c != null));
+  return e;
+}
+/* window.goiMay và window.moTrang chỉ có ở bản đặt ngoài Google, do dev/tao-web.mjs thêm vào. */
+const goi = window.goiMay || ((ham, ...doiSo) => new Promise((ok, hong) => google.script.run
+  .withSuccessHandler(ok)
+  .withFailureHandler(e => hong(new Error(String(e && e.message || e).replace(/^(\w*Error|Exception):\s*/, '') || T.loiMang)))[ham](KD.khoa, ...doiSo)));
+
+let ds = [], daTai = null, thang = homNay().slice(0, 8) + '01', chon = homNay(), dangSua = null, luotTai = 0, chamNhac = false, chamNguoi = false;
+
+const tenAi = n => n === 'toi' ? KD.tenToi : n === 'vo' ? KD.tenVo : `${KD.tenToi} & ${KD.tenVo}`;
+const hinhAi = n => tao('span', { class: 'ai', role: 'img', 'aria-label': tenAi(n), title: tenAi(n) },
+  ...['toi', 'vo'].filter(v => n === 'cahai' || n === v).map(v => tao('i', { mau: v }, [...tenAi(v).trim()][0].toUpperCase())));
+const trongNgay = n => ds.filter(s => s.ngayBatDau <= n && s.ngayKetThuc >= n);
+function thoiGian(s) {
+  if (s.ngayBatDau === s.ngayKetThuc) return s.caNgay ? T.caNgay : s.gioBatDau + ' – ' + s.gioKetThuc;
+  return s.caNgay ? ngan(s.ngayBatDau) + ' – ' + ngan(s.ngayKetThuc) : `${s.gioBatDau} ${ngan(s.ngayBatDau)} – ${s.gioKetThuc} ${ngan(s.ngayKetThuc)}`;
+}
+function sapToi() {
+  const nay = homNay(), d = new Date(), gio = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  return ds.filter(s => s.ngayKetThuc > nay || s.ngayKetThuc === nay && (s.caNgay || s.gioKetThuc > gio));
+}
+
+async function tai(batBuoc) {
+  const tu = cong(thang, -7), den = cong(congThang(thang, 1), 14);
+  if (!batBuoc && daTai && daTai.tu <= tu && daTai.den >= den) return;
+  const nay = homNay(), luot = ++luotTai;
+  const khoang = { tu: tu < nay ? cong(tu, -60) : cong(nay, -60), den: den > cong(nay, 400) ? cong(den, 60) : cong(nay, 400) };
+  try {
+    const moi = await goi('apiTai', khoang.tu, khoang.den);
+    if (luot !== luotTai) return;
+    ds = moi; daTai = khoang; $('loiTai').hidden = true;
+  } catch (e) {
+    if (luot !== luotTai) return;
+    $('loiTaiChu').textContent = T.loiTai + e.message; $('loiTai').hidden = false;
+  }
+  ve();
+}
+
+function ve() { veTo(); veThang(); veNgay(); veSapToi(); }
+
+function veTo() {
+  const st = sapToi(), s = st[0], cungNgay = s ? st.filter(x => x.ngayBatDau === s.ngayBatDau).length - 1 : 0;
+  const nay = homNay(), n = s && s.ngayBatDau > nay ? s.ngayBatDau : nay, am = amLich(n), l = lopThu(n);
+  $('to').style.setProperty('--mau-ngay', l === 'cn' ? 'var(--do)' : l === 't7' ? 'var(--xanh)' : 'var(--muc)');
+  $('to').replaceChildren(
+    tao('div', { class: 'thang' }, tao('span', {}, tenThang(n)), tao('span', {}, T.am(`${am.d}/${am.m}`))),
+    tao('div', { class: 'so' }, String(+n.slice(8))),
+    tao('div', { class: 'thu' }, T.thu[thuMay(n)]),
+    ...(s ? [
+      tao('p', {}, T.con(cach(nay, s.ngayBatDau))),
+      tao('p', { class: 'ten' }, s.tieuDe),
+      tao('p', { class: 'chitiet' }, thoiGian(s) + (s.diaDiem ? ', ' + s.diaDiem : '')),
+      tao('p', { class: 'chitiet' }, tenAi(s.nguoi)),
+      cungNgay ? tao('p', { class: 'chitiet' }, T.cungNgay(cungNgay)) : ''
+    ] : [tao('p', { class: 'chitiet' }, daTai ? T.trongTo : T.dangTai)]));
+}
+
+function veThang() {
+  $('tenThang').textContent = tenThang(thang);
+  const nay = homNay(), dau = cong(thang, -((thuMay(thang) + 6) % 7));
+  const soO = Math.ceil((cach(dau, congThang(thang, 1))) / 7) * 7;
+  const o = [1, 2, 3, 4, 5, 6, 0].map(t => tao('div', { class: 'tenthu ' + (t === 6 ? 't7' : t === 0 ? 'cn' : '') }, T.thuNgan[t]));
+  for (let i = 0; i < soO; i++) {
+    const n = cong(dau, i), am = amLich(n), sk = trongNgay(n);
+    o.push(tao('button', {
+      type: 'button', class: ['o', n.slice(0, 7) !== thang.slice(0, 7) && 'ngoai', n === nay && 'nay'].filter(Boolean).join(' '),
+      'aria-pressed': String(n === chon), 'aria-label': [thuNgay(n), T.am(`${am.d}/${am.m}`), sk.length && T.soSuKien(sk.length)].filter(Boolean).join(', '),
+      onclick: () => { chon = n; veThang(); veNgay(); }
+    }, tao('span', { class: 'd ' + lopThu(n) }, String(+n.slice(8))), tao('span', { class: 'am' }, am.d === 1 ? `1/${am.m}` : String(am.d)),
+      tao('span', { class: 'cham' }, ...sk.slice(0, 3).map(s => tao('i', { mau: s.loai })))));
+  }
+  $('luoi').replaceChildren(...o);
+}
+
+/* Danh sách "Sắp tới" có ô ngày; danh sách của ngày đang chọn thì không cần. */
+function muc(s, coNgay) {
+  const phu = [coNgay ? s.ngayBatDau === s.ngayKetThuc && T.thu[thuMay(s.ngayBatDau)] : T.cacLoai[s.loai], thoiGian(s), s.diaDiem].filter(Boolean).join(', ');
+  const n = s.ngayBatDau;
+  return tao('li', {}, tao('button', { type: 'button', class: 'muc' + (coNgay ? '' : ' gon'), onclick: () => moForm(s) },
+    coNgay ? tao('span', { class: 'o-ngay', mau: s.loai }, String(+n.slice(8)), tao('small', {}, T.thangNgan(+n.slice(5, 7)))) : tao('span', { class: 'vach', mau: s.loai }),
+    tao('b', {}, s.tieuDe), coNgay ? tao('span', { class: 'con' }, T.con(cach(homNay(), n))) : null,
+    ...(coNgay ? [tao('span', { class: 'phu2' }, phu), hinhAi(s.nguoi)] : [hinhAi(s.nguoi), tao('span', { class: 'phu2' }, phu)])));
+}
+const trong = chu => tao('li', { class: 'trong' }, daTai ? chu : T.dangTai);
+function veNgay() {
+  const am = amLich(chon), sk = trongNgay(chon);
+  $('tenNgay').textContent = `${thuNgay(chon)} (${T.am(`${am.d}/${am.m}`).toLowerCase()})`;
+  $('dsNgay').replaceChildren(...(sk.length ? sk.map(s => muc(s)) : [trong(T.trongNgay)]));
+}
+function veSapToi() {
+  const sk = sapToi().filter((s, i, a) => a.findIndex(x => x.id === s.id) === i).slice(0, 8); // lặp hằng năm: chỉ hiện lần gần nhất
+  $('sapToi').replaceChildren(...(sk.length ? sk.map(s => muc(s, true)) : [trong(T.trongSapToi)]));
+}
+
+/* ---------- Giao diện và ngôn ngữ ---------- */
+let dangLuuCD = false, canLuuLai = false;
+async function luuCaiDat() {
+  if (dangLuuCD) { canLuuLai = true; return; } // bấm nhanh nhiều lần: chỉ lưu lựa chọn cuối
+  dangLuuCD = true;
+  $('loiGD').hidden = true;
+  try { await goi('apiCaiDat', { giaoDien: KD.giaoDien, ngonNgu: KD.ngonNgu }); }
+  catch (e) { $('loiGD').textContent = T.loiLuuGD + e.message; $('loiGD').hidden = false; }
+  dangLuuCD = false;
+  if (canLuuLai) { canLuuLai = false; luuCaiDat(); }
+}
+function apNgonNgu() {
+  T = TU[KD.ngonNgu];
+  document.documentElement.lang = KD.ngonNgu;
+  chonHet('[data-chu]').forEach(e => { e.textContent = T[e.dataset.chu]; });
+  chonHet('[data-nhan]').forEach(e => { e.setAttribute('aria-label', T[e.dataset.nhan]); });
+  chonHet('[data-ngu]').forEach(e => { e.setAttribute('aria-pressed', String(e.dataset.ngu === KD.ngonNgu)); });
+  const o = (kieu, ten, gia, khi, ...trong) => tao('label', {}, tao('input', { type: kieu, name: ten, value: gia, onchange: khi }), tao('span', {}, ...trong));
+  $('cacLoai').replaceChildren(...Object.keys(LOAI).map(k => {
+    const l = o('radio', 'loai', k, theoLoai, tao('span', { class: 'cham-loai' }), T.cacLoai[k]);
+    l.style.setProperty('--c', `var(--${k})`); return l;
+  }));
+  $('cacNguoi').replaceChildren(...['toi', 'vo', 'cahai'].map(n => o('radio', 'nguoi', n, () => { chamNguoi = true; theoNguoi(); }, hinhAi(n), n === 'cahai' ? T.caHai : tenAi(n))));
+  $('cacNguoi').querySelectorAll('.ai').forEach(e => { e.setAttribute('aria-hidden', 'true'); });
+  $('cacNhac').replaceChildren(...[0, 1, 3, 7].map(n => o('checkbox', 'nhac', n, () => { chamNhac = true; }, T.cacNhac[n])));
+  $('cacGD').replaceChildren(...Object.keys(T.cacGD).map(k => {
+    const l = tao('label', {}, tao('input', { type: 'radio', name: 'gd', value: k, checked: k === KD.giaoDien, onchange: () => { KD.giaoDien = k; document.documentElement.dataset.gd = k; luuCaiDat(); } }),
+      tao('span', {}, tao('span', { class: 'mau', 'data-gd': k, 'aria-hidden': 'true' }, tao('b', {}, String(+homNay().slice(8))), tao('i')), tao('span', { class: 'ten-gd' }, T.cacGD[k])));
+    return l;
+  }));
+  ve();
+}
+
+/* ---------- Biểu mẫu ---------- */
+const giaTri = ten => document.querySelector(`[name=${ten}]:checked`).value;
+const datGiaTri = (ten, gia) => { document.querySelector(`[name=${ten}][value=${gia}]`).checked = true; };
+const datNhac = ds => chonHet('[name=nhac]').forEach(o => { o.checked = ds.includes(+o.value); });
+
+function theoLoai() {
+  const l = giaTri('loai'), kieu = LOAI[l];
+  $('tieuDe').placeholder = T.goiY[l];
+  if (dangSua) return;
+  if (!chamNhac) datNhac(kieu.nhac);
+  if (!chamNguoi) datGiaTri('nguoi', kieu.rieng ? KD.vai : 'cahai');
+  $('hangNam').checked = !!kieu.nam; $('caNgay').checked = !!kieu.caNgay;
+  hienGio(); theoNguoi();
+}
+function theoNguoi() {
+  const n = giaTri('nguoi');
+  $('oBaoCaHai').hidden = n === 'cahai';
+  $('chuBaoCaHai').textContent = n === 'toi' ? T.moiVo(KD.tenVo) : T.moiToi(KD.tenToi);
+  kiemTrung();
+}
+function hienGio() {
+  const an = $('caNgay').checked;
+  chonHet('.o-gio').forEach(e => { e.hidden = an; });
+  chonHet('.hang').forEach(e => e.classList.toggle('mot', an));
+}
+/* Chỉ báo trùng khi có người phải ở hai nơi: chồng đánh cầu, vợ gội đầu cùng lúc thì không sao. */
+function kiemTrung() {
+  const a = $('ngayBatDau').value, b = $('ngayKetThuc').value, ai = giaTri('nguoi');
+  const t = a && b ? ds.filter(s => (!dangSua || s.id !== dangSua.id) && s.ngayBatDau <= b && s.ngayKetThuc >= a && (ai === 'cahai' || s.nguoi === 'cahai' || s.nguoi === ai)) : [];
+  $('trung').hidden = !t.length;
+  $('trung').textContent = t.length ? T.trung(t.slice(0, 3).map(s => `${s.tieuDe} (${thoiGian(s)})`).join('; '), Math.max(0, t.length - 3)) : '';
+}
+/* Nút chọn nhanh cuối tuần: tính từ hôm nay. */
+function veNhanh() {
+  const nay = homNay(), t = thuMay(nay), t7 = t === 0 ? cong(nay, 6) : cong(nay, 6 - t), cn = cong(nay, (7 - t) % 7);
+  $('nhanh').replaceChildren(...[[thuNgay(t7), t7, t7], [thuNgay(cn), cn, cn], [`${T.caCuoiTuan} ${ngan(t7)} – ${ngan(cong(t7, 1))}`, t7, cong(t7, 1)]]
+    .map(([ten, a, b]) => tao('button', { type: 'button', onclick: () => { $('ngayBatDau').value = a; $('ngayKetThuc').value = b; kiemTrung(); } }, ten)));
+}
+function baoLoi(chu) { $('loiForm').textContent = chu || ''; $('loiForm').hidden = !chu; if (chu) $('loiForm').scrollIntoView({ block: 'nearest' }); }
+function ban(co) { ['luu', 'xoa', 'dong'].forEach(i => { $(i).disabled = co; }); if (dangSua && dangSua.chiXem) { $('luu').disabled = true; $('xoa').disabled = true; } }
+
+function moForm(s) {
+  dangSua = s || null; chamNhac = chamNguoi = false; baoLoi('');
+  $('tenHop').textContent = s ? T.sua : T.them;
+  const n = chon >= homNay() ? chon : homNay();
+  const v = s || { tieuDe: '', diaDiem: '', ghiChu: '', ngayBatDau: n, ngayKetThuc: n, loai: 'dichoi', nguoi: 'cahai', baoCaHai: true };
+  ['tieuDe', 'diaDiem', 'ghiChu', 'ngayBatDau', 'ngayKetThuc'].forEach(k => { $(k).value = v[k]; });
+  datGiaTri('loai', v.loai); datGiaTri('nguoi', v.nguoi); $('baoCaHai').checked = v.baoCaHai;
+  $('gioBatDau').value = v.gioBatDau || '18:00'; $('gioKetThuc').value = v.gioKetThuc || '21:00';
+  if (s) { $('caNgay').checked = s.caNgay; $('hangNam').checked = s.hangNam; datNhac(s.nhac); }
+  theoLoai(); hienGio(); theoNguoi(); veNhanh();
+  $('nhanh').hidden = !!s;
+  $('xoa').hidden = !s; $('xoa').classList.remove('chac'); $('xoa').textContent = T.xoa;
+  $('nguoiTao').hidden = !(s && s.nguoiTao);
+  if (s && s.nguoiTao) $('nguoiTao').textContent = T.daThem(tenAi(s.nguoiTao));
+  ban(false); $('luu').textContent = T.luu;
+  if (s && s.chiXem) baoLoi(T.chiXem);
+  $('hop').showModal(); $('hop').scrollTop = 0;
+}
+
+$('mau').addEventListener('submit', async e => {
+  e.preventDefault();
+  if ($('luu').disabled) return;
+  const d = {
+    id: dangSua ? dangSua.id : '', ngayGoc: dangSua ? dangSua.ngayBatDau : '', loai: giaTri('loai'), nguoi: giaTri('nguoi'), baoCaHai: $('baoCaHai').checked,
+    caNgay: $('caNgay').checked, hangNam: $('hangNam').checked, nhac: chonHet('[name=nhac]:checked').map(o => +o.value)
+  };
+  ['tieuDe', 'diaDiem', 'ghiChu', 'ngayBatDau', 'ngayKetThuc', 'gioBatDau', 'gioKetThuc'].forEach(k => { d[k] = $(k).value.trim(); });
+  if (!d.tieuDe) { baoLoi(T.thieuTen); $('tieuDe').focus(); return; }
+  baoLoi(''); ban(true); $('luu').textContent = T.dangLuu;
+  try {
+    await goi('apiLuu', d);
+    $('hop').close(); chon = d.ngayBatDau; thang = chon.slice(0, 8) + '01';
+    await tai(true);
+  } catch (loi) { baoLoi(loi.message); } finally { ban(false); $('luu').textContent = T.luu; }
+});
+$('xoa').addEventListener('click', async () => {
+  if (!$('xoa').classList.contains('chac')) {
+    $('xoa').classList.add('chac'); $('xoa').textContent = dangSua.hangNam ? T.xoaMoiNam : T.chacXoa; return;
+  }
+  baoLoi(''); ban(true); $('xoa').textContent = T.dangXoa;
+  try { await goi('apiXoa', dangSua.id); $('hop').close(); await tai(true); }
+  catch (loi) { baoLoi(loi.message); $('xoa').classList.remove('chac'); $('xoa').textContent = T.xoa; } finally { ban(false); }
+});
+$('hop').addEventListener('cancel', e => { if ($('dong').disabled) e.preventDefault(); });
+$('dong').onclick = () => $('hop').close();
+$('nutThem').onclick = () => moForm();
+$('nutGD').onclick = () => $('hopGD').showModal();
+$('dongGD').onclick = () => $('hopGD').close();
+chonHet('[data-ngu]').forEach(e => { e.onclick = () => { if (KD.ngonNgu !== e.dataset.ngu) { KD.ngonNgu = e.dataset.ngu; apNgonNgu(); luuCaiDat(); } }; });
+$('thuLai').onclick = () => tai(true);
+$('caNgay').onchange = hienGio;
+$('ngayBatDau').onchange = () => { if ($('ngayKetThuc').value < $('ngayBatDau').value) $('ngayKetThuc').value = $('ngayBatDau').value; kiemTrung(); };
+$('ngayKetThuc').onchange = kiemTrung;
+const doiThang = t => { thang = t; veThang(); tai(); };
+$('truoc').onclick = () => doiThang(congThang(thang, -1));
+$('sau').onclick = () => doiThang(congThang(thang, 1));
+$('veNay').onclick = () => { chon = homNay(); doiThang(chon.slice(0, 8) + '01'); veNgay(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('hop').open) tai(true); });
+
+function batDauVe() { $('tenApp').textContent = KD.tenToi + ' & ' + KD.tenVo; apNgonNgu(); }
+if (window.moTrang) moTrang(); else { batDauVe(); tai(); }
+</script>
+</body>
+</html>
