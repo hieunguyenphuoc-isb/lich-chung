@@ -197,6 +197,7 @@ const nhoLai = () => { try { localStorage.setItem(NHO, JSON.stringify(KD)); } ca
 addEventListener('hashchange', () => { const ma = layMa(location.hash); if (ma && ma !== KD.khoa) location.reload(); });
 
 window.goiMay = async (ham, ...doiSo) => {
+  if (!KD.khoa) { hienNhapLink(); throw new Error(T.linkSai); }
   if (ham === 'apiCaiDat') nhoLai();
   let kq;
   try {
@@ -215,9 +216,11 @@ function manHinh(...trong) {
   if (trong.length) document.body.prepend(tao('main', { id: 'manHinh', class: 'man-hinh' }, tao('div', { class: 'khoi' }, ...trong)));
 }
 function hienNhapLink(loi) {
+  // Ô đang hiện thì chỉ đổi dòng báo lỗi, đừng vẽ lại kẻo mất phần người dùng vừa dán.
+  if ($('oLink')) { if (loi) { $('loiLink').textContent = loi; $('loiLink').hidden = false; } return; }
   chonHet('dialog[open]').forEach(d => d.close());
   const o = tao('input', { class: 'vao', id: 'oLink', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false' });
-  const bao = tao('p', { class: 'loi-form', role: 'alert', hidden: !loi }, loi || '');
+  const bao = tao('p', { class: 'loi-form', id: 'loiLink', role: 'alert', hidden: !loi }, loi || '');
   manHinh(tao('form', { novalidate: true, onsubmit: e => {
     e.preventDefault();
     const ma = layMa(o.value);
@@ -655,7 +658,7 @@ const doiThang = t => { thang = t; veThang(); tai(); };
 $('truoc').onclick = () => doiThang(congThang(thang, -1));
 $('sau').onclick = () => doiThang(congThang(thang, 1));
 $('veNay').onclick = () => { chon = homNay(); doiThang(chon.slice(0, 8) + '01'); veNgay(); };
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('hop').open) tai(true); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('hop').open && !$('manHinh')) tai(true); });
 
 function batDauVe() { $('tenApp').textContent = KD.tenToi + ' & ' + KD.tenVo; apNgonNgu(); }
 if (window.moTrang) moTrang(); else { batDauVe(); tai(); }
