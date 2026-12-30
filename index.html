@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;800&display=swap" rel="stylesheet">
 <style>
-/* Lấy ý từ lịch bloc treo tường: số ngày thật to, chủ nhật đỏ, thứ bảy xanh, ngày âm ở góc.
+/* Lấy ý từ lịch treo tường: chủ nhật đỏ, thứ bảy xanh, ngày âm ở góc. Màu --to dành cho sự kiện gần nhất.
    Mỗi [data-gd] là một giao diện. Ô xem trước trong bảng chọn cũng dùng chính các biến này. */
 :root {
   --do: #bf1430; --xanh: #066c37; --tren-loai: #ffffff; --toi: #0a5be0; --vo: #cc2477;
@@ -42,7 +42,7 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 h1, h2, h3, p { margin: 0; }
 
-.khung { max-width: 1040px; margin: 0 auto; padding: 16px 16px 104px; display: grid; gap: 20px; }
+.khung { max-width: 1680px; margin: 0 auto; padding: 16px 16px 104px; display: grid; gap: 20px; }
 .dau { display: flex; align-items: center; gap: 8px; }
 .dau h1 { flex: 1; font-size: 1.1875rem; line-height: 1.3; font-weight: 800; }
 .nut { border: 0; border-radius: 12px; min-height: 44px; padding: 0 18px; font-weight: 600; background: var(--nhan); color: var(--tren-nhan); white-space: nowrap; }
@@ -57,17 +57,6 @@ h1, h2, h3, p { margin: 0; }
 .ngu button[aria-pressed=true] { background: var(--nhan); color: var(--tren-nhan); }
 .loi { background: var(--giay); border: 1px solid var(--do); border-radius: 12px; padding: 12px 14px; display: flex; gap: 12px; align-items: center; justify-content: space-between; }
 
-/* Tờ lịch bloc */
-.to { background: var(--to); color: var(--to-chu); border-radius: 6px 6px 18px 18px; text-align: center; padding: 0 20px 24px; border-top: 14px solid var(--to-gay); }
-.to .thang { display: flex; justify-content: space-between; padding: 12px 0 0; font-size: .875rem; font-weight: 500; }
-.to .so { font-size: clamp(6.5rem, 34vw, 9.5rem); line-height: 1.05; font-weight: 800; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
-.to .thu { font-weight: 600; padding-bottom: 14px; border-bottom: 1px dashed currentColor; margin-bottom: 14px; }
-.to .ten { font-size: 1.375rem; line-height: 1.3; font-weight: 800; text-wrap: balance; overflow-wrap: anywhere; }
-.to .chitiet { margin-top: 4px; overflow-wrap: anywhere; }
-[data-gd=lichbloc] .to { border-top-color: var(--mau-ngay); }
-[data-gd=lichbloc] .to .so, [data-gd=lichbloc] .to .thu { color: var(--mau-ngay); }
-[data-gd=lichbloc] .to .thu { border-bottom-color: var(--ke); }
-
 .khoi { background: var(--giay); border-radius: 18px; padding: 16px; }
 .khoi > h2, .dieu-huong h2 { font-size: 1.0625rem; font-weight: 800; }
 .dieu-huong { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
@@ -79,7 +68,7 @@ h1, h2, h3, p { margin: 0; }
 .luoi { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
 .luoi .tenthu { text-align: center; font-size: .8125rem; font-weight: 600; color: var(--mo); padding: 4px 0; }
 .t7 { color: var(--xanh) !important; } .cn { color: var(--do) !important; }
-.o { border: 0; background: none; border-radius: 12px; min-height: 60px; padding: 5px 2px 5px; display: flex; flex-direction: column; align-items: center; }
+.o { border: 0; background: none; border-radius: 12px; min-height: 80px; padding: 5px 2px 5px; display: flex; flex-direction: column; align-items: center; }
 .o .d { font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; min-width: 28px; border-radius: 8px; }
 .o .am { font-size: .6875rem; line-height: 1.2; color: var(--mo); }
 .o.ngoai .d, .o.ngoai .am { opacity: .45; }
@@ -87,21 +76,30 @@ h1, h2, h3, p { margin: 0; }
 .o[aria-pressed=true] { background: var(--chon); }
 .cham { display: flex; justify-content: center; gap: 2px; width: 100%; margin-top: 5px; padding: 0 3px; }
 .cham i { flex: 0 1 16px; height: 6px; border-radius: 3px; background: var(--c); }
+.o .ai { gap: 2px; }
+.o .ai i { width: 18px; height: 18px; font-size: .6875rem; box-shadow: none; margin: 0; }
+.o > .ai { margin-top: 5px; }
+.viec { display: none; }
 
 .ngay-chon { border-top: 1px solid var(--ke); margin-top: 12px; padding-top: 12px; }
 .ngay-chon h3 { font-size: .9375rem; font-weight: 600; }
 .ds { list-style: none; margin: 6px 0 0; padding: 0; }
 .ds li + li { border-top: 1px solid var(--ke); }
-.muc { width: 100%; background: none; border: 0; text-align: left; padding: 12px 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 2px 12px; }
-.muc .o-ngay { grid-row: 1 / 3; background: var(--c); color: var(--tren-loai); border-radius: 12px; height: 48px; display: grid; place-content: center; text-align: center; font-size: 1.25rem; line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
+.muc { width: 100%; background: none; border: 0; text-align: left; padding: 12px 0; display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 1px 12px; }
+.muc .o-ngay { grid-row: 1 / span 3; align-self: start; background: var(--c); color: var(--tren-loai); border-radius: 12px; height: 48px; display: grid; place-content: center; text-align: center; font-size: 1.25rem; line-height: 1.05; font-weight: 800; font-variant-numeric: tabular-nums; }
 .muc .o-ngay small { font-size: .6875rem; font-weight: 600; }
 .muc.gon { grid-template-columns: 8px minmax(0, 1fr) auto; }
 .muc .vach { grid-row: 1 / 3; border-radius: 4px; background: var(--c); }
 .muc b { font-weight: 600; overflow-wrap: anywhere; }
-.muc .phu2 { color: var(--mo); font-size: .875rem; overflow-wrap: anywhere; }
-.muc .con { color: var(--mo); font-size: .875rem; line-height: 1.7; white-space: nowrap; text-align: right; }
-.muc .ai { grid-column: 3; justify-self: end; }
-.muc.gon .ai { grid-row: 1 / 3; align-self: center; }
+.muc .phu2 { grid-column: 2 / -1; color: var(--mo); font-size: .875rem; overflow-wrap: anywhere; }
+.muc .noi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.muc .con { color: var(--muc); font-weight: 600; margin-right: 8px; }
+/* Sự kiện gần nhất, đứng đầu danh sách "Sắp tới" */
+#sapToi li:first-child .muc { background: var(--to); color: var(--to-chu); border: 1px solid var(--ke); border-top: 8px solid var(--to-gay); border-radius: 6px 6px 14px 14px; padding: 12px 8px; width: calc(100% + 16px); margin: 0 -8px 4px; }
+#sapToi li:first-child .o-ngay { background: var(--giay); color: var(--muc); }
+#sapToi li:first-child :is(.phu2, .con) { color: inherit; }
+#sapToi li:first-child .ai i { box-shadow: 0 0 0 2px var(--to); }
+#sapToi li:first-child + li { border-top: 0; }
 .muc:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .trong { color: var(--mo); padding: 8px 0; }
 
@@ -159,18 +157,27 @@ textarea.vao { min-height: 84px; resize: vertical; display: block; }
   dialog { margin: auto 0 0; border-radius: 18px 18px 0 0; }
 }
 @media (max-width: 859px) {
-  .cot { display: contents; } .sap-toi { order: 3; }
   #nutThem { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); min-height: 52px; padding: 0 22px; border-radius: 16px; box-shadow: 0 6px 20px rgb(10 14 40 / .28); z-index: 1; }
   .nut-gd span { display: none; }
 }
 @media (min-width: 860px) {
-  .khung { grid-template-columns: 340px minmax(0, 1fr); padding: 28px 16px 40px; align-items: start; }
+  .khung { grid-template-columns: minmax(0, 1fr) clamp(320px, 28vw, 420px); padding: 24px 24px 40px; align-items: start; }
   .dau, .loi { grid-column: 1 / -1; }
   .dau h1 { font-size: 1.375rem; }
-  .cot { display: grid; gap: 20px; }
-  .to .so { font-size: 9.5rem; }
-  .o { min-height: 72px; }
   .nut-gd { padding: 0 16px 0 12px; }
+}
+/* Ô ngày đủ rộng thì ghi luôn tên sự kiện, khỏi phải bấm vào từng ngày */
+@media (min-width: 1100px) {
+  .luoi { gap: 4px; }
+  .o { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; min-height: clamp(88px, 11dvh, 124px); padding: 5px; box-shadow: inset 0 0 0 1px var(--ke); }
+  .o .am { text-align: right; padding-right: 3px; }
+  .o > .cham, .o > .ai { display: none; }
+  .viec { grid-column: 1 / -1; display: grid; gap: 3px; margin-top: 4px; text-align: left; }
+  .viec > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; background: var(--nen); border-left: 4px solid var(--c); border-radius: 6px; padding: 2px 5px; font-size: .75rem; line-height: 18px; font-weight: 500; }
+  .viec > span:only-child { -webkit-line-clamp: 3; }
+  .viec .ai { vertical-align: top; margin-right: 4px; }
+  .viec .them { display: block; background: none; border: 0; padding: 0 5px; color: var(--mo); font-weight: 600; }
+  .o.ngoai .viec { opacity: .6; }
 }
 .man-hinh { min-height: 100dvh; display: grid; place-content: center; grid-template-columns: min(420px, 100%); padding: 16px; }
 .man-hinh form { padding: 4px; }
@@ -272,10 +279,6 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Mac/.test(navigator.plat
     <button class="nut" id="nutThem" type="button" data-chu="them"></button>
   </header>
   <div class="loi" id="loiTai" role="alert" hidden><span id="loiTaiChu"></span><button class="nut phu" id="thuLai" type="button" data-chu="thuLai"></button></div>
-  <div class="cot">
-    <section class="to" id="to" data-nhan="ganNhat"></section>
-    <section class="khoi sap-toi"><h2 data-chu="sapToi"></h2><ul class="ds" id="sapToi"></ul></section>
-  </div>
   <section class="khoi">
     <div class="dieu-huong">
       <h2 id="tenThang" aria-live="polite"></h2>
@@ -286,6 +289,7 @@ if (!/iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Mac/.test(navigator.plat
     <div class="luoi" id="luoi"></div>
     <div class="ngay-chon"><h3 id="tenNgay"></h3><ul class="ds" id="dsNgay"></ul></div>
   </section>
+  <section class="khoi"><h2 data-chu="sapToi"></h2><ul class="ds" id="sapToi"></ul></section>
 </main>
 
 <dialog id="hopGD" aria-labelledby="tenHopGD">
@@ -336,15 +340,15 @@ const chonHet = q => [...document.querySelectorAll(q)];
 const TU = {
   vi: {
     ngonNgu: 'Ngôn ngữ', giaoDien: 'Giao diện', chonGiaoDien: 'Chọn giao diện', gdRieng: 'Giao diện và ngôn ngữ được lưu riêng cho mỗi người, trên mọi thiết bị.', xong: 'Xong',
-    them: 'Thêm sự kiện', sua: 'Sửa sự kiện', thuLai: 'Thử lại', ganNhat: 'Sự kiện gần nhất', sapToi: 'Sắp tới', homNay: 'Hôm nay', thangTruoc: 'Tháng trước', thangSau: 'Tháng sau',
+    them: 'Thêm sự kiện', sua: 'Sửa sự kiện', thuLai: 'Thử lại', sapToi: 'Sắp tới', homNay: 'Hôm nay', thangTruoc: 'Tháng trước', thangSau: 'Tháng sau',
     loai: 'Loại', tenSuKien: 'Tên sự kiện', aiThamGia: 'Người tham gia', caHai: 'Cả hai', caNgay: 'Cả ngày', hangNam: 'Lặp lại hằng năm', batDau: 'Bắt đầu', ketThuc: 'Kết thúc', gio: 'Giờ',
     diaDiem: 'Địa điểm', nhac: 'Gửi email nhắc', ghiChu: 'Ghi chú', dong: 'Đóng', luu: 'Lưu sự kiện', dangLuu: 'Đang lưu…', xoa: 'Xóa', dangXoa: 'Đang xóa…', chacXoa: 'Bấm lần nữa để xóa', xoaMoiNam: 'Xóa ở mọi năm?',
-    dangTai: 'Đang tải lịch…', trongTo: 'Chưa có hẹn nào. Cuối tuần này đi đâu chơi nhé?', trongNgay: 'Ngày này còn trống.', trongSapToi: 'Sự kiện bạn thêm sẽ hiện ở đây.',
+    dangTai: 'Đang tải lịch…', trongNgay: 'Ngày này còn trống.', trongSapToi: 'Chưa có hẹn nào. Cuối tuần này đi đâu chơi nhé?',
     loiTai: 'Chưa tải được lịch. ', loiMang: 'Không kết nối được. Hãy thử lại.', loiLuuGD: 'Chưa lưu được lựa chọn này. ', thieuTen: 'Hãy đặt tên cho sự kiện.',
     chiXem: 'Sự kiện lặp này được tạo trên Google Calendar, hãy sửa hoặc xóa ở đó.',
     dangMo: 'Đang mở lịch…', nhapLink: 'Mở lịch chung', nhapLinkPhu: 'Dán link riêng của bạn vào đây. Mỗi máy chỉ cần làm một lần.', linkCuaBan: 'Link của bạn', moLich: 'Mở lịch', linkSai: 'Link này thiếu mã. Hãy chép lại nguyên link đã được gửi.',
     moiVo: t => `Vẫn gửi lời mời và email nhắc cho ${t}`, moiToi: t => `Vẫn gửi email nhắc cho ${t}`, daThem: t => `${t} đã thêm sự kiện này.`,
-    trung: (ds, them) => `Đã có hẹn trong thời gian này: ${ds}${them ? ` và ${them} sự kiện khác` : ''}.`, cungNgay: n => `Cùng ngày còn ${n} sự kiện khác`, soSuKien: n => `${n} sự kiện`, am: s => `Âm lịch ${s}`,
+    trung: (ds, them) => `Đã có hẹn trong thời gian này: ${ds}${them ? ` và ${them} sự kiện khác` : ''}.`, themNua: n => `+${n} sự kiện`, am: s => `Âm lịch ${s}`,
     con: n => n < 0 ? 'Đang diễn ra' : n === 0 ? 'Hôm nay' : n === 1 ? 'Ngày mai' : `Còn ${n} ngày`,
     thu: ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'], thuNgan: ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'],
     thang: (m, y) => `Tháng ${m}, ${y}`, thangNgan: m => `Th ${m}`, ngay: (d, m) => `${d}/${m}`, caCuoiTuan: 'Cả cuối tuần',
@@ -355,15 +359,15 @@ const TU = {
   },
   en: {
     ngonNgu: 'Language', giaoDien: 'Theme', chonGiaoDien: 'Choose a theme', gdRieng: 'Theme and language are saved for each of you, on every device.', xong: 'Done',
-    them: 'Add event', sua: 'Edit event', thuLai: 'Try again', ganNhat: 'Next event', sapToi: 'Coming up', homNay: 'Today', thangTruoc: 'Previous month', thangSau: 'Next month',
+    them: 'Add event', sua: 'Edit event', thuLai: 'Try again', sapToi: 'Coming up', homNay: 'Today', thangTruoc: 'Previous month', thangSau: 'Next month',
     loai: 'Type', tenSuKien: 'Event name', aiThamGia: 'Who is going', caHai: 'Both of us', caNgay: 'All day', hangNam: 'Repeat every year', batDau: 'Starts', ketThuc: 'Ends', gio: 'Time',
     diaDiem: 'Place', nhac: 'Email reminders', ghiChu: 'Notes', dong: 'Close', luu: 'Save event', dangLuu: 'Saving…', xoa: 'Delete', dangXoa: 'Deleting…', chacXoa: 'Tap again to delete', xoaMoiNam: 'Delete every year?',
-    dangTai: 'Loading calendar…', trongTo: 'Nothing planned yet. Go somewhere fun this weekend?', trongNgay: 'Nothing on this day.', trongSapToi: 'Events you add will show up here.',
+    dangTai: 'Loading calendar…', trongNgay: 'Nothing on this day.', trongSapToi: 'Nothing planned yet. Go somewhere fun this weekend?',
     loiTai: 'Could not load the calendar. ', loiMang: 'Could not connect. Please try again.', loiLuuGD: 'Could not save this choice. ', thieuTen: 'Give the event a name.',
     chiXem: 'This repeating event was made in Google Calendar. Edit or delete it there.',
     dangMo: 'Opening calendar…', nhapLink: 'Open our calendar', nhapLinkPhu: 'Paste your own link here. You only do this once on each device.', linkCuaBan: 'Your link', moLich: 'Open calendar', linkSai: 'This link has no code in it. Copy the whole link you were sent.',
     moiVo: t => `Still send ${t} the invitation and reminders`, moiToi: t => `Still send ${t} the reminders`, daThem: t => `Added by ${t}.`,
-    trung: (ds, them) => `Already planned at this time: ${ds}${them ? ` and ${them} more` : ''}.`, cungNgay: n => `${n} more on the same day`, soSuKien: n => n === 1 ? '1 event' : `${n} events`, am: s => `Lunar ${s}`,
+    trung: (ds, them) => `Already planned at this time: ${ds}${them ? ` and ${them} more` : ''}.`, themNua: n => `+${n} more`, am: s => `Lunar ${s}`,
     con: n => n < 0 ? 'Happening now' : n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`,
     thu: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], thuNgan: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
     thang: (m, y) => `${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][m - 1]} ${y}`,
@@ -471,24 +475,7 @@ async function tai(batBuoc) {
   ve();
 }
 
-function ve() { veTo(); veThang(); veNgay(); veSapToi(); }
-
-function veTo() {
-  const st = sapToi(), s = st[0], cungNgay = s ? st.filter(x => x.ngayBatDau === s.ngayBatDau).length - 1 : 0;
-  const nay = homNay(), n = s && s.ngayBatDau > nay ? s.ngayBatDau : nay, am = amLich(n), l = lopThu(n);
-  $('to').style.setProperty('--mau-ngay', l === 'cn' ? 'var(--do)' : l === 't7' ? 'var(--xanh)' : 'var(--muc)');
-  $('to').replaceChildren(
-    tao('div', { class: 'thang' }, tao('span', {}, tenThang(n)), tao('span', {}, T.am(`${am.d}/${am.m}`))),
-    tao('div', { class: 'so' }, String(+n.slice(8))),
-    tao('div', { class: 'thu' }, T.thu[thuMay(n)]),
-    ...(s ? [
-      tao('p', {}, T.con(cach(nay, s.ngayBatDau))),
-      tao('p', { class: 'ten' }, s.tieuDe),
-      tao('p', { class: 'chitiet' }, thoiGian(s) + (s.diaDiem ? ', ' + s.diaDiem : '')),
-      tao('p', { class: 'chitiet' }, tenAi(s.nguoi)),
-      cungNgay ? tao('p', { class: 'chitiet' }, T.cungNgay(cungNgay)) : ''
-    ] : [tao('p', { class: 'chitiet' }, daTai ? T.trongTo : T.dangTai)]));
-}
+function ve() { veThang(); veNgay(); veSapToi(); }
 
 function veThang() {
   $('tenThang').textContent = tenThang(thang);
@@ -499,22 +486,27 @@ function veThang() {
     const n = cong(dau, i), am = amLich(n), sk = trongNgay(n);
     o.push(tao('button', {
       type: 'button', class: ['o', n.slice(0, 7) !== thang.slice(0, 7) && 'ngoai', n === nay && 'nay'].filter(Boolean).join(' '),
-      'aria-pressed': String(n === chon), 'aria-label': [thuNgay(n), T.am(`${am.d}/${am.m}`), sk.length && T.soSuKien(sk.length)].filter(Boolean).join(', '),
+      'aria-pressed': String(n === chon), 'aria-label': [thuNgay(n), T.am(`${am.d}/${am.m}`), ...sk.map(s => `${s.tieuDe} (${tenAi(s.nguoi)})`)].join(', '),
       onclick: () => { chon = n; veThang(); veNgay(); }
     }, tao('span', { class: 'd ' + lopThu(n) }, String(+n.slice(8))), tao('span', { class: 'am' }, am.d === 1 ? `1/${am.m}` : String(am.d)),
-      tao('span', { class: 'cham' }, ...sk.slice(0, 3).map(s => tao('i', { mau: s.loai })))));
+      ...(sk.length ? [
+        tao('span', { class: 'cham' }, ...sk.slice(0, 3).map(s => tao('i', { mau: s.loai }))),
+        hinhAi(sk.every(s => s.nguoi === sk[0].nguoi) ? sk[0].nguoi : 'cahai'),
+        tao('span', { class: 'viec' }, ...sk.slice(0, sk.length > 3 ? 2 : 3).map(s => tao('span', { mau: s.loai }, hinhAi(s.nguoi), s.tieuDe)),
+          sk.length > 3 ? tao('span', { class: 'them' }, T.themNua(sk.length - 2)) : null)
+      ] : [])));
   }
   $('luoi').replaceChildren(...o);
 }
 
 /* Danh sách "Sắp tới" có ô ngày; danh sách của ngày đang chọn thì không cần. */
 function muc(s, coNgay) {
-  const phu = [coNgay ? s.ngayBatDau === s.ngayKetThuc && T.thu[thuMay(s.ngayBatDau)] : T.cacLoai[s.loai], thoiGian(s), s.diaDiem].filter(Boolean).join(', ');
-  const n = s.ngayBatDau;
+  const n = s.ngayBatDau, phu = (coNgay ? [n === s.ngayKetThuc && T.thu[thuMay(n)], thoiGian(s)] : [T.cacLoai[s.loai], thoiGian(s), s.diaDiem]).filter(Boolean).join(', ');
   return tao('li', {}, tao('button', { type: 'button', class: 'muc' + (coNgay ? '' : ' gon'), onclick: () => moForm(s) },
     coNgay ? tao('span', { class: 'o-ngay', mau: s.loai }, String(+n.slice(8)), tao('small', {}, T.thangNgan(+n.slice(5, 7)))) : tao('span', { class: 'vach', mau: s.loai }),
-    tao('b', {}, s.tieuDe), coNgay ? tao('span', { class: 'con' }, T.con(cach(homNay(), n))) : null,
-    ...(coNgay ? [tao('span', { class: 'phu2' }, phu), hinhAi(s.nguoi)] : [hinhAi(s.nguoi), tao('span', { class: 'phu2' }, phu)])));
+    tao('b', {}, s.tieuDe), hinhAi(s.nguoi),
+    tao('span', { class: 'phu2' }, coNgay ? tao('span', { class: 'con' }, T.con(cach(homNay(), n))) : null, phu),
+    coNgay && s.diaDiem ? tao('span', { class: 'phu2 noi' }, s.diaDiem) : null));
 }
 const trong = chu => tao('li', { class: 'trong' }, daTai ? chu : T.dangTai);
 function veNgay() {
